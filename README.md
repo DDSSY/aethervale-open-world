@@ -1,3 +1,9 @@
+![make.fun](https://make.fun/badge/best-open-world-game-20261224-0000.svg)
+![rank](https://make.fun/badge/best-open-world-game-20261224-0000/DDSSY/aethervale-open-world/rank.svg)
+![reward](https://make.fun/badge/best-open-world-game-20261224-0000/DDSSY/aethervale-open-world/reward.svg)
+
+[make.fun bounty](https://make.fun/bounty/best-open-world-game-20261224-0000)
+
 # AETHERVALE — a tiny open world
 
 A complete, original open-world action RPG that runs from static files in
