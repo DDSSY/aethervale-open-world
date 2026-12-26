@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AETHERVALE — a tiny open world</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;overflow:hidden;background:#0b1020;font-family:"Segoe UI",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#fff;user-select:none}
+  #game{position:absolute;inset:0;display:block}
+  .panel{background:linear-gradient(160deg,rgba(16,24,46,.82),rgba(9,14,30,.78));border:1px solid rgba(255,209,102,.38);outline:1px solid rgba(255,255,255,.07);outline-offset:-4px;border-radius:14px;backdrop-filter:blur(6px);box-shadow:0 10px 34px rgba(0,0,0,.5)}
+  .serif{font-family:Georgia,"Times New Roman","Songti SC","SimSun",serif}
+  #hud{position:absolute;top:14px;left:14px;padding:12px 14px;width:322px;pointer-events:none}
+  #hud h1{font-size:16px;letter-spacing:3px;font-weight:800;font-family:Georgia,"Times New Roman",serif}
+  #hud h1 span{color:#ffd166}
+  #hud .sub{font-size:11px;opacity:.8;margin:2px 0 9px}
+  .bar{height:12px;border-radius:7px;background:rgba(255,255,255,.14);overflow:hidden;margin:5px 0}
+  .bar i{display:block;height:100%;border-radius:7px;transition:width .18s}
+  #hpFill{background:linear-gradient(90deg,#ff5d73,#ff9e6d)}
+  #stFill{background:linear-gradient(90deg,#3ddc97,#b8f26d)}
+  #xpFill{background:linear-gradient(90deg,#7c6cff,#4cc9f0)}
+  .barLabel{font-size:10px;letter-spacing:1px;opacity:.88;display:flex;justify-content:space-between}
+  #stats{display:flex;gap:6px;margin-top:8px;font-size:10.5px;white-space:nowrap;align-items:center;justify-content:space-between}
+  #stats .stat{display:inline-flex;align-items:center;gap:3px}
+  .ico{width:14px;height:14px;object-fit:contain;display:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+  #stats b{color:#ffd166}
+  #quest{position:absolute;top:14px;right:14px;padding:12px 14px;width:268px;pointer-events:none}
+  #quest .tag{font-size:10px;letter-spacing:2px;color:#ffd166;font-weight:700}
+  #questTitle{font-size:15.5px;font-weight:700;margin:3px 0 2px;font-family:Georgia,"Songti SC",serif}
+  #questDesc{font-size:12px;opacity:.87;line-height:1.45}
+  #questProg{font-size:12px;margin-top:6px;color:#8ef0c1;font-weight:700}
+  #mapWrap{position:absolute;right:14px;bottom:14px;padding:8px;text-align:center;pointer-events:none}
+  #minimap{display:block;border-radius:9px}
+  #clock{font-size:11px;margin-top:5px;letter-spacing:1px;opacity:.92}
+  #toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);padding:9px 18px;font-size:14px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+  #dialog{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);width:min(680px,94vw);padding:14px 18px 12px;display:none;cursor:pointer}
+  #dialogInner{display:flex;gap:15px;align-items:flex-start}
+  #dialogPortrait{width:86px;height:86px;flex:0 0 86px;border-radius:12px;border:2px solid rgba(255,209,102,.65);background:radial-gradient(circle at 50% 32%,#f7ecd4,#e8d5ae 78%);display:flex;align-items:center;justify-content:center;font-size:40px;overflow:hidden;box-shadow:inset 0 0 0 3px rgba(9,14,30,.55)}
+  #dialogPortrait img{width:100%;height:100%;object-fit:cover;object-position:50% 38%;display:none;filter:none}
+  #dialogBody{flex:1;min-width:0}
+  #dialogName{color:#ffd166;font-weight:800;font-size:16px;letter-spacing:.6px;font-family:Georgia,"Songti SC",serif}
+  #dialogRole{font-size:11px;letter-spacing:1.6px;opacity:.72;text-transform:uppercase;margin-top:1px}
+  #dialogText{font-size:15.5px;line-height:1.55;margin-top:7px}
+  #dialogCn{font-size:13.5px;line-height:1.55;opacity:.88;margin-top:3px}
+  #dialogChoices{display:flex;gap:9px;flex-wrap:wrap;margin-top:11px}
+  .choiceBtn{background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.55);color:#ffe9b8;border-radius:9px;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer}
+  .choiceBtn:hover{background:rgba(255,209,102,.28);transform:translateY(-1px)}
+  .choiceBtn b{color:#ffd166;margin-right:5px}
+  #dialogHint{font-size:11px;opacity:.6;margin-top:9px}
+  #start{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:0 12px 3.2vh;background:linear-gradient(180deg,rgba(5,8,18,0) 42%,rgba(5,8,18,.38) 72%,rgba(5,8,18,.78));z-index:10}
+  #startCard{width:min(920px,97vw);padding:16px 34px 18px;background:linear-gradient(180deg,rgba(16,24,46,.42),rgba(9,14,30,.80) 55%);text-align:center}
+  #startCard .kicker{letter-spacing:5px;font-size:11px;color:#8ef0c1;font-weight:700}
+  #startCard h1{font-family:Georgia,"Times New Roman",serif;font-size:40px;letter-spacing:6px;margin:8px 0 2px;background:linear-gradient(180deg,#fff6d8,#ffd166 60%,#ff9e6d);-webkit-background-clip:text;background-clip:text;color:transparent}
+  #startCard .cn{font-size:15px;letter-spacing:8px;opacity:.85}
+  #startCard p{font-size:13.5px;line-height:1.55;opacity:.94;margin:10px auto 4px;max-width:760px}
+  .keys{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:11px 0 2px}
+  .keys span{font-size:12px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.2);border-bottom-width:3px;border-radius:7px;padding:4px 9px}
+  .keys b{color:#ffd166}
+  .btnRow{display:flex;gap:12px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+  button{font:inherit;font-weight:800;letter-spacing:1px;border:0;border-radius:11px;padding:13px 26px;cursor:pointer;transition:transform .12s,filter .12s}
+  button:hover{transform:translateY(-2px);filter:brightness(1.1)}
+  #btnNew{background:linear-gradient(180deg,#ffd166,#ff9e6d);color:#3a2403;font-size:16px}
+  #btnContinue{background:rgba(255,255,255,.13);color:#fff;border:1px solid rgba(255,255,255,.3);font-size:16px;display:none}
+  #startCard .foot{font-size:11px;opacity:.55;margin-top:11px}
+  #vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,10,.42) 100%)}
+  body.panorama #hud{transform:scale(.75);transform-origin:top left}
+  body.panorama #quest{transform:scale(.78);transform-origin:top right}
+  body.panorama #mapWrap{transform:scale(.82);transform-origin:bottom right}
+  @media(max-width:760px){#quest{display:none}#hud{width:205px}#startCard h1{font-size:36px}}
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Aethervale open world game"></canvas>
+<div id="vignette"></div>
+
+<div id="hud" class="panel">
+  <h1>AETHER<span>VALE</span></h1>
+  <div class="sub">Lv <b id="lv">1</b> · <span id="zone">Village of Lumen</span></div>
+  <div class="barLabel"><span>HP 生命</span><span id="hpText"></span></div>
+  <div class="bar"><i id="hpFill"></i></div>
+  <div class="barLabel"><span>STAMINA 体力</span><span></span></div>
+  <div class="bar"><i id="stFill"></i></div>
+  <div class="barLabel"><span>XP 经验</span><span id="xpText"></span></div>
+  <div class="bar"><i id="xpFill"></i></div>
+  <div id="stats">
+    <span class="stat"><img class="ico" data-icon="icon-coin" alt="">Coins <b id="coins">0</b></span>
+    <span class="stat"><img class="ico" data-icon="icon-herb" alt="">Herbs <b id="herbs">0</b></span>
+    <span class="stat"><img class="ico" data-icon="icon-potion" alt="">Potions <b id="potions">1</b> (Q)</span>
+    <span class="stat"><img class="ico" data-icon="icon-sword" alt="">Kills <b id="kills">0</b></span>
+  </div>
+</div>
+
+<div id="quest" class="panel">
+  <div class="tag">✦ MAIN QUEST 主线任务</div>
+  <div id="questTitle"></div>
+  <div id="questDesc"></div>
+  <div id="questProg"></div>
+</div>
+
+<div id="mapWrap" class="panel">
+  <canvas id="minimap" width="168" height="168"></canvas>
+  <div id="clock">☀ Day 1 · 08:00</div>
+</div>
+
+<div id="toast" class="panel"></div>
+<div id="dialog" class="panel">
+  <div id="dialogInner">
+    <div id="dialogPortrait"><span id="dialogFace">✦</span><img id="dialogImg" alt=""></div>
+    <div id="dialogBody">
+      <div id="dialogName"></div><div id="dialogRole"></div>
+      <div id="dialogText"></div><div id="dialogCn"></div>
+      <div id="dialogChoices"></div>
+      <div id="dialogHint">1 / 2 choose 选择 · E / click close 关闭</div>
+    </div>
+  </div>
+</div>
+
+<div id="start">
+  <div id="startCard" class="panel">
+    <div class="kicker">A TINY OPEN WORLD · 程序化开放世界</div>
+    <h1>AETHERVALE</h1>
+    <div class="cn">以 太 谷</div>
+    <p>Explore a living valley generated from a single seed — Mirror Lake, pinewood, the village of Lumen and the sunken ruins. Gather moon-herbs, fend off slimes and skeleton warriors, and wake what sleeps beneath the stones.<br>探索一片由种子生成的山谷：镜湖、松林、卢门村与沉没遗迹。采集月光草，击退史莱姆与骷髅战士，唤醒石下沉睡之物。</p>
+    <div class="keys">
+      <span><b>WASD</b> Move 移动</span><span><b>Shift</b> Sprint 冲刺</span><span><b>Mouse / Space</b> Attack 攻击</span>
+      <span><b>E</b> Talk / Gather 互动采集</span><span><b>Wheel</b> Zoom 缩放全景</span><span><b>Q</b> Potion 药水</span><span><b>M</b> Sound 声音</span><span><b>Esc</b> Pause 暂停</span>
+    </div>
+    <div class="btnRow">
+      <button id="btnNew">▶ New Adventure 新冒险</button>
+      <button id="btnContinue">↩ Continue 继续存档</button>
+    </div>
+    <div class="foot">Static HTML5 · No downloads, no network · Progress auto-saves in your browser 自动存档</div>
+  </div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
